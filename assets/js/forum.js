@@ -1,295 +1,348 @@
 /* ================================================================
    曜天堂論壇 - 全站共用 JS  forum.js
-   功能：導覽列注入、彈窗、手機選單、頁面高亮
+   頂部水平導覽列版本
    ================================================================ */
 
 (function () {
   'use strict';
 
-  // 等待 config.js 就緒
   function init() {
     if (typeof FORUM_CONFIG === 'undefined') { setTimeout(init, 30); return; }
     buildHeader();
-    buildNav();
+    removeOldNav();
     buildFooter();
     initPopup();
-    initMobile();
     highlightNav();
+    addPageHdrLine();
   }
 
-  // ── 判斷根路徑 ──────────────────────────────────────────────
+  /* 判斷根路徑 */
   function root() {
     return window.location.pathname.includes('/pages/') ? '../' : './';
   }
 
-  // ================================================================
-  // HEADER
-  // ================================================================
+  /* ================================================================
+     HEADER（頂部導覽列）
+  ================================================================ */
   function buildHeader() {
     const C = FORUM_CONFIG;
     const r = root();
-    document.getElementById('header-slot').outerHTML = `
+
+    const headerHTML = `
     <header id="top-header">
       <a href="${r}index.html" class="logo-area">
         <span class="logo-icon">⚔️</span>
         <span class="logo-text">${C.forumName}</span>
       </a>
+      <div class="logo-divider"></div>
+
+      <nav id="main-nav">
+        <!-- 首頁 -->
+        <div class="nav-item">
+          <a class="nav-link-top" href="${r}index.html">首頁</a>
+        </div>
+        <!-- 遊戲下載 -->
+        <div class="nav-item">
+          <a class="nav-link-top" href="${r}pages/download.html">遊戲下載</a>
+        </div>
+        <!-- 版本設定 -->
+        <div class="nav-item">
+          <a class="nav-link-top" href="${r}pages/version.html">版本設定</a>
+        </div>
+        <!-- 公告 -->
+        <div class="nav-item">
+          <button class="nav-link-top">公告 <span class="nav-arrow">▶</span></button>
+          <div class="nav-dropdown">
+            <a href="${r}pages/updates.html">📋 更新歷程</a>
+            <a href="${r}pages/events.html">🎉 活動公告</a>
+            <div class="nav-dd-divider"></div>
+            <div class="nav-dd-label">規章制度</div>
+            <a href="${r}pages/disclaimer.html">🦊 免責聲明</a>
+            <a href="${r}pages/rules.html">⛔ 遊戲管理規章</a>
+            <a href="${r}pages/anti-cheat.html">🚫 外掛懲處條例</a>
+            <a href="${r}pages/anti-detect.html">😈 防外掛偵測</a>
+            <div class="nav-dd-divider"></div>
+            <div class="nav-dd-label">服務說明</div>
+            <a href="${r}pages/job-transfer.html">🛡️ 轉職服務</a>
+            <a href="${r}pages/accelerator.html">🤔 加速器迷思</a>
+            <a href="${r}pages/office.html">💻 OFFICE 安裝</a>
+          </div>
+        </div>
+        <!-- 遊戲資料 -->
+        <div class="nav-item">
+          <button class="nav-link-top">遊戲資料 <span class="nav-arrow">▶</span></button>
+          <div class="nav-dropdown">
+            <div class="nav-dd-label">遊戲特色</div>
+            <a href="${r}pages/features-jobs.html">⚔️ 職業之力</a>
+            <a href="${r}pages/features-job-skills.html">📚 職業特色技能</a>
+            <a href="${r}pages/features-mage-summon.html">✨ 法師召喚系統</a>
+            <a href="${r}pages/features-pet.html">🐾 寵物系統</a>
+            <a href="${r}pages/features-prestige.html">🏆 威望系統</a>
+            <a href="${r}pages/features-hecate.html">🌙 赫卡特介紹</a>
+            <a href="${r}pages/features-online-bag.html">🎁 在線福袋</a>
+            <a href="${r}pages/features-main-quest.html">📜 主線任務勳章</a>
+            <a href="${r}pages/features-pendant.html">📿 傲慢的掛飾</a>
+            <a href="${r}pages/features-hexagram.html">🔯 六芒星徽章</a>
+            <a href="${r}pages/features-horse.html">🗿 戰馬雕像</a>
+            <a href="${r}pages/features-high-pet.html">🪄 高寵介紹</a>
+            <div class="nav-dd-divider"></div>
+            <div class="nav-dd-label">裝備道具</div>
+            <a href="${r}pages/weapons-overview.html">⚔️ 武器總覽</a>
+            <a href="${r}pages/weapons-craft.html">⚒️ 武器防具製作</a>
+            <a href="${r}pages/weapons-enhance.html">📜 強化說明</a>
+            <a href="${r}pages/weapons-elemental.html">🔥 屬性強化卷軸</a>
+            <a href="${r}pages/armor-overview.html">🛡️ 防具總覽</a>
+            <a href="${r}pages/armor-craft.html">⚒️ 防具製作</a>
+            <div class="nav-dd-divider"></div>
+            <div class="nav-dd-label">圖鑑</div>
+            <a href="${r}pages/boss-schedule.html">🌍 世界BOSS時刻表</a>
+            <a href="${r}pages/boss-drops.html">🎁 BOSS掉落物</a>
+            <a href="${r}pages/boss-collection.html">🖼️ BOSS收藏圖鑑</a>
+            <a href="${r}pages/dolls-guide.html">🧸 娃娃介紹</a>
+            <a href="${r}pages/dolls-list.html">🧸 娃娃圖鑑清單</a>
+            <a href="${r}pages/dolls-sacred.html">✨ 聖物系統</a>
+            <a href="${r}pages/transform-guide.html">🎭 變身圖鑑大全</a>
+            <a href="${r}pages/transform-list.html">📖 變身收藏清單</a>
+            <a href="${r}pages/map.html">🗺️ 地圖介紹</a>
+          </div>
+        </div>
+        <!-- 道具 -->
+        <div class="nav-item">
+          <button class="nav-link-top">道具介紹 <span class="nav-arrow">▶</span></button>
+          <div class="nav-dropdown">
+            <a href="${r}pages/items-gacha.html">🎁 神奇扭蛋</a>
+            <a href="${r}pages/items-dragon-eye.html">👁️ 四龍之魔眼</a>
+            <a href="${r}pages/items-vip-card.html">👑 貴賓卡</a>
+            <a href="${r}pages/items-candle.html">🕯️ 回憶蠟燭</a>
+            <a href="${r}pages/items-pvp-badge.html">🛡️ 戰場PVP徽章</a>
+          </div>
+        </div>
+        <!-- 玩家服務 -->
+        <div class="nav-item">
+          <button class="nav-link-top">玩家服務 <span class="nav-arrow">▶</span></button>
+          <div class="nav-dropdown">
+            <a href="${r}pages/sponsor.html">💎 贊助說明</a>
+            <a href="${r}pages/faq.html">❓ 常見問題</a>
+            <a href="${r}pages/promo.html">📜 推文說明</a>
+            <a href="${r}pages/stream.html">🎥 直播說明</a>
+            <div class="nav-dd-divider"></div>
+            <a href="${r}formatter.html">✍️ 格式化工具</a>
+          </div>
+        </div>
+      </nav>
+
       <div class="header-right">
         <a href="${C.lineOfficial}" target="_blank" rel="noopener" class="btn-line-o">
-          <span>LINE</span><span class="btn-label"> 官方客服</span>
+          LINE<span class="btn-label"> 官方客服</span>
         </a>
         <a href="${C.lineCommunity}" target="_blank" rel="noopener" class="btn-line-c">
-          <span>LINE</span><span class="btn-label"> 社群</span>
+          LINE<span class="btn-label"> 社群</span>
         </a>
         <a href="${r}register.html" class="btn-register">
           📝<span class="btn-label"> 申辦帳號</span>
         </a>
-        <button class="btn-hamburger" id="hamburger-btn" onclick="forumToggleSidebar()">☰</button>
+        <button class="btn-hamburger" id="hamburger-btn" onclick="forumToggleMobile()" aria-label="選單">☰</button>
       </div>
-    </header>`;
+    </header>
 
-    // 動態更新 document.title
+    <!-- 行動版選單 -->
+    <div id="mobile-menu">
+      <div class="mob-section">主要</div>
+      <a class="mob-link" href="${r}index.html">🏠 首頁</a>
+      <a class="mob-link" href="${r}pages/download.html">📥 遊戲下載</a>
+      <a class="mob-link" href="${r}pages/version.html">🔧 版本設定</a>
+      <a class="mob-link" href="${r}pages/updates.html">📋 更新歷程</a>
+      <a class="mob-link" href="${r}pages/events.html">🎉 活動公告</a>
+
+      <div class="mob-section">系統公告</div>
+      <a class="mob-link mob-sub" href="${r}pages/disclaimer.html">🦊 免責聲明</a>
+      <a class="mob-link mob-sub" href="${r}pages/rules.html">⛔ 遊戲管理規章</a>
+      <a class="mob-link mob-sub" href="${r}pages/anti-cheat.html">🚫 外掛懲處條例</a>
+      <a class="mob-link mob-sub" href="${r}pages/anti-detect.html">😈 防外掛偵測</a>
+      <a class="mob-link mob-sub" href="${r}pages/job-transfer.html">🛡️ 轉職服務</a>
+      <a class="mob-link mob-sub" href="${r}pages/accelerator.html">🤔 加速器迷思</a>
+      <a class="mob-link mob-sub" href="${r}pages/office.html">💻 OFFICE 安裝</a>
+
+      <div class="mob-section">遊戲特色</div>
+      <a class="mob-link mob-sub" href="${r}pages/features-jobs.html">⚔️ 職業之力</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-job-skills.html">📚 職業特色技能</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-mage-summon.html">✨ 法師召喚系統</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-pet.html">🐾 寵物系統</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-prestige.html">🏆 威望系統</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-hecate.html">🌙 赫卡特介紹</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-online-bag.html">🎁 在線福袋</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-main-quest.html">📜 主線任務勳章</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-pendant.html">📿 傲慢的掛飾</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-hexagram.html">🔯 六芒星徽章</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-horse.html">🗿 戰馬雕像</a>
+      <a class="mob-link mob-sub" href="${r}pages/features-high-pet.html">🪄 高寵介紹</a>
+
+      <div class="mob-section">裝備道具</div>
+      <a class="mob-link mob-sub" href="${r}pages/weapons-overview.html">⚔️ 武器總覽</a>
+      <a class="mob-link mob-sub" href="${r}pages/weapons-craft.html">⚒️ 武器防具製作</a>
+      <a class="mob-link mob-sub" href="${r}pages/weapons-enhance.html">📜 強化說明</a>
+      <a class="mob-link mob-sub" href="${r}pages/weapons-elemental.html">🔥 屬性強化卷軸</a>
+      <a class="mob-link mob-sub" href="${r}pages/armor-overview.html">🛡️ 防具總覽</a>
+      <a class="mob-link mob-sub" href="${r}pages/armor-craft.html">⚒️ 防具製作</a>
+      <a class="mob-link mob-sub" href="${r}pages/items-gacha.html">🎁 神奇扭蛋</a>
+      <a class="mob-link mob-sub" href="${r}pages/items-dragon-eye.html">👁️ 四龍之魔眼</a>
+      <a class="mob-link mob-sub" href="${r}pages/items-vip-card.html">👑 貴賓卡</a>
+      <a class="mob-link mob-sub" href="${r}pages/items-candle.html">🕯️ 回憶蠟燭</a>
+      <a class="mob-link mob-sub" href="${r}pages/items-pvp-badge.html">🛡️ 戰場PVP徽章</a>
+
+      <div class="mob-section">圖鑑</div>
+      <a class="mob-link mob-sub" href="${r}pages/boss-schedule.html">🌍 世界BOSS時刻表</a>
+      <a class="mob-link mob-sub" href="${r}pages/boss-drops.html">🎁 BOSS掉落物</a>
+      <a class="mob-link mob-sub" href="${r}pages/boss-collection.html">🖼️ BOSS收藏圖鑑</a>
+      <a class="mob-link mob-sub" href="${r}pages/dolls-guide.html">🧸 娃娃介紹</a>
+      <a class="mob-link mob-sub" href="${r}pages/dolls-list.html">🧸 娃娃圖鑑清單</a>
+      <a class="mob-link mob-sub" href="${r}pages/dolls-sacred.html">✨ 聖物系統</a>
+      <a class="mob-link mob-sub" href="${r}pages/transform-guide.html">🎭 變身圖鑑大全</a>
+      <a class="mob-link mob-sub" href="${r}pages/transform-list.html">📖 變身收藏清單</a>
+      <a class="mob-link mob-sub" href="${r}pages/map.html">🗺️ 地圖介紹</a>
+
+      <div class="mob-section">玩家服務</div>
+      <a class="mob-link mob-sub" href="${r}pages/sponsor.html">💎 贊助說明</a>
+      <a class="mob-link mob-sub" href="${r}pages/faq.html">❓ 常見問題</a>
+      <a class="mob-link mob-sub" href="${r}pages/promo.html">📜 推文說明</a>
+      <a class="mob-link mob-sub" href="${r}pages/stream.html">🎥 直播說明</a>
+      <a class="mob-link mob-sub" href="${r}formatter.html">✍️ 格式化工具</a>
+      <a class="mob-link" href="${r}register.html">📝 申辦帳號</a>
+    </div>`;
+
+    const slot = document.getElementById('header-slot');
+    if (slot) slot.outerHTML = headerHTML;
+
+    // 動態 title
     const h1 = document.querySelector('.page-hdr h1');
     const pageTitle = h1 ? h1.textContent.replace(/^[^\w\u4e00-\u9fff]+/, '') : '';
-    document.title = (pageTitle ? pageTitle + ' - ' : '') + C.forumFullName;
+    document.title = (pageTitle ? pageTitle + ' · ' : '') + C.forumFullName;
   }
 
-  // ================================================================
-  // NAVIGATION STRUCTURE
-  // ================================================================
-  const NAV = [
-    { section: '主要',
-      items: [
-        { icon:'🏠', text:'首頁',     href:'index.html' },
-        { icon:'📥', text:'遊戲下載', href:'pages/download.html' },
-        { icon:'🔧', text:'版本設定', href:'pages/version.html' },
-        { icon:'📋', text:'更新歷程', href:'pages/updates.html' },
-        { icon:'🎉', text:'活動公告', href:'pages/events.html' },
-      ]
-    },
-    { section: '系統公告',
-      items: [
-        { icon:'📢', text:'系統公告', children: [
-          { text:'🦊 免責聲明',      href:'pages/disclaimer.html' },
-          { text:'⛔ 遊戲管理規章',  href:'pages/rules.html' },
-          { text:'🚫 外掛懲處條例',  href:'pages/anti-cheat.html' },
-          { text:'😈 防外掛偵測',    href:'pages/anti-detect.html' },
-          { text:'🛡️ 轉職服務',      href:'pages/job-transfer.html' },
-          { text:'🤔 加速器迷思',    href:'pages/accelerator.html' },
-          { text:'💻 OFFICE 安裝',   href:'pages/office.html' },
-        ]},
-      ]
-    },
-    { section: '遊戲資料',
-      items: [
-        { icon:'⚔️', text:'遊戲特色', children: [
-          { text:'⚔️ 職業之力',       href:'pages/features-jobs.html' },
-          { text:'📚 職業特色技能',    href:'pages/features-job-skills.html' },
-          { text:'✨ 法師召喚系統',    href:'pages/features-mage-summon.html' },
-          { text:'🐾 寵物系統',        href:'pages/features-pet.html' },
-          { text:'🏆 威望系統',        href:'pages/features-prestige.html' },
-          { text:'🌙 赫卡特介紹',      href:'pages/features-hecate.html' },
-          { text:'🎁 在線福袋',        href:'pages/features-online-bag.html' },
-          { text:'📜 主線任務勳章',    href:'pages/features-main-quest.html' },
-          { text:'📿 傲慢的掛飾',      href:'pages/features-pendant.html' },
-          { text:'🔯 六芒星徽章',      href:'pages/features-hexagram.html' },
-          { text:'🗿 戰馬雕像',        href:'pages/features-horse.html' },
-          { text:'🪄 高寵介紹',        href:'pages/features-high-pet.html' },
-        ]},
-        { icon:'⚒️', text:'武器介紹', children: [
-          { text:'⚔️ 武器總覽',       href:'pages/weapons-overview.html' },
-          { text:'⚒️ 武器防具製作',   href:'pages/weapons-craft.html' },
-          { text:'📜 強化說明',       href:'pages/weapons-enhance.html' },
-          { text:'🔥 屬性強化卷軸',   href:'pages/weapons-elemental.html' },
-        ]},
-        { icon:'🛡️', text:'防具介紹', children: [
-          { text:'🛡️ 防具總覽',       href:'pages/armor-overview.html' },
-          { text:'⚒️ 防具製作',       href:'pages/armor-craft.html' },
-        ]},
-        { icon:'🎁', text:'道具介紹', children: [
-          { text:'🎁 神奇扭蛋',       href:'pages/items-gacha.html' },
-          { text:'👁️ 四龍之魔眼',     href:'pages/items-dragon-eye.html' },
-          { text:'👑 貴賓卡',         href:'pages/items-vip-card.html' },
-          { text:'🕯️ 回憶蠟燭',       href:'pages/items-candle.html' },
-          { text:'🛡️ 戰場PVP徽章',   href:'pages/items-pvp-badge.html' },
-        ]},
-        { icon:'👹', text:'BOSS介紹', children: [
-          { text:'🌍 世界BOSS時刻表', href:'pages/boss-schedule.html' },
-          { text:'🎁 BOSS掉落物',     href:'pages/boss-drops.html' },
-          { text:'🖼️ BOSS收藏圖鑑',   href:'pages/boss-collection.html' },
-        ]},
-        { icon:'🧸', text:'娃娃介紹', children: [
-          { text:'🧸 娃娃介紹',       href:'pages/dolls-guide.html' },
-          { text:'🧸 娃娃圖鑑清單',   href:'pages/dolls-list.html' },
-          { text:'✨ 聖物系統',        href:'pages/dolls-sacred.html' },
-        ]},
-        { icon:'🎭', text:'變身介紹', children: [
-          { text:'🎭 變身圖鑑大全',   href:'pages/transform-guide.html' },
-          { text:'📖 變身收藏清單',   href:'pages/transform-list.html' },
-        ]},
-        { icon:'🗺️', text:'地圖介紹', href:'pages/map.html' },
-      ]
-    },
-    { section: '玩家服務',
-      items: [
-        { icon:'💎', text:'贊助說明', href:'pages/sponsor.html' },
-        { icon:'❓', text:'常見問題', href:'pages/faq.html' },
-        { icon:'📢', text:'推文與直播', children: [
-          { text:'📜 推文說明', href:'pages/promo.html' },
-          { text:'🎥 直播說明', href:'pages/stream.html' },
-        ]},
-        { icon:'✍️', text:'文章格式化工具', href:'formatter.html' },
-      ]
-    },
-  ];
+  /* 移除舊側欄 slot */
+  function removeOldNav() {
+    const slot = document.getElementById('nav-slot');
+    if (slot) slot.remove();
+  }
 
-  function buildNav() {
-    const r = root();
-    let html = '<nav id="sidebar">';
-    for (const s of NAV) {
-      html += `<div class="nav-label">${s.section}</div>`;
-      for (const item of s.items) {
-        if (item.children) {
-          const id = 'nav-' + item.text.replace(/\s/g,'');
-          html += `
-          <div class="nav-parent" onclick="forumToggleNav(this)" data-id="${id}">
-            <span class="nav-parent-left">
-              <span class="nav-icon">${item.icon}</span>
-              <span>${item.text}</span>
-            </span>
-            <span class="nav-chevron">▶</span>
-          </div>
-          <div class="nav-children" id="${id}">`;
-          for (const c of item.children) {
-            html += `<a href="${r}${c.href}" class="nav-link">${c.text}</a>`;
-          }
-          html += `</div>`;
-        } else {
-          html += `<a href="${r}${item.href}" class="nav-link">
-            <span class="nav-icon">${item.icon}</span><span>${item.text}</span>
-          </a>`;
-        }
-      }
+  /* 頁面標題裝飾線 */
+  function addPageHdrLine() {
+    const hdr = document.querySelector('.page-hdr');
+    if (hdr && !hdr.querySelector('.page-hdr-line')) {
+      const line = document.createElement('div');
+      line.className = 'page-hdr-line';
+      hdr.appendChild(line);
     }
-    html += '</nav><div id="sidebar-overlay" onclick="forumToggleSidebar()"></div>';
-    document.getElementById('nav-slot').outerHTML = html;
   }
 
-  // ================================================================
-  // FOOTER
-  // ================================================================
+  /* ================================================================
+     FOOTER
+  ================================================================ */
   function buildFooter() {
     const C = FORUM_CONFIG;
     const r = root();
-    document.getElementById('footer-slot').outerHTML = `
-    <footer id="footer">
-      <div class="footer-links">
-        <a href="${C.lineOfficial}" target="_blank" rel="noopener">LINE@ 官方客服</a>
-        <a href="${C.lineCommunity}" target="_blank" rel="noopener">LINE 社群</a>
-        <a href="${r}register.html">申辦帳號</a>
-        <a href="${r}pages/disclaimer.html">免責聲明</a>
-        <a href="${r}pages/rules.html">遊戲規章</a>
-        <a href="${r}pages/faq.html">常見問題</a>
+    const footerHTML = `
+    <footer id="site-footer">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-col-title">⚔️ ${C.forumName}</div>
+          <ul class="footer-links">
+            <li><span style="color:var(--text-muted);font-size:12px;">${C.forumSlogan || '天堂私服論壇'}</span></li>
+            <li><a href="${C.lineOfficial}" target="_blank" rel="noopener">LINE 官方客服</a></li>
+            <li><a href="${C.lineCommunity}" target="_blank" rel="noopener">LINE 社群</a></li>
+            <li><a href="${r}register.html">📝 申辦帳號</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">遊戲資訊</div>
+          <ul class="footer-links">
+            <li><a href="${r}pages/download.html">遊戲下載</a></li>
+            <li><a href="${r}pages/version.html">版本設定</a></li>
+            <li><a href="${r}pages/updates.html">更新歷程</a></li>
+            <li><a href="${r}pages/events.html">活動公告</a></li>
+            <li><a href="${r}pages/faq.html">常見問題</a></li>
+            <li><a href="${r}pages/boss-schedule.html">BOSS時刻表</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">規章與服務</div>
+          <ul class="footer-links">
+            <li><a href="${r}pages/disclaimer.html">免責聲明</a></li>
+            <li><a href="${r}pages/rules.html">遊戲管理規章</a></li>
+            <li><a href="${r}pages/anti-cheat.html">外掛懲處條例</a></li>
+            <li><a href="${r}pages/sponsor.html">贊助說明</a></li>
+            <li><a href="${r}pages/promo.html">推文說明</a></li>
+            <li><a href="${r}formatter.html">格式化工具</a></li>
+          </ul>
+        </div>
       </div>
-      <div>客服 ID：${C.lineId} &nbsp;·&nbsp; ${C.teamName}</div>
-      <div class="footer-gold">⚔️ ${C.forumFullName} ⚔️</div>
+      <div class="footer-copy">
+        © ${new Date().getFullYear()} ${C.forumFullName} · 本站為私人架設，與 NC 公司無關 · 遊戲資產版權歸原著作權人所有
+      </div>
     </footer>`;
+
+    const slot = document.getElementById('footer-slot');
+    if (slot) slot.outerHTML = footerHTML;
   }
 
-  // ================================================================
-  // POPUP
-  // ================================================================
+  /* ================================================================
+     彈出公告
+  ================================================================ */
   function initPopup() {
     const C = FORUM_CONFIG;
     if (!C.popup || !C.popup.enabled) return;
-    if (C.popup.showOnce && sessionStorage.getItem('forum_popup_shown')) return;
+    if (C.popup.showOnce && sessionStorage.getItem('popup-shown')) return;
 
-    const el = document.createElement('div');
-    el.id = 'popup-overlay';
-    el.innerHTML = `
-      <div id="popup-box">
-        <button id="popup-close" onclick="forumClosePopup()">×</button>
-        <div class="popup-deco">📢</div>
-        <div id="popup-title">${C.popup.title}</div>
-        <div id="popup-content">${C.popup.content}</div>
-        <a href="${C.popup.btnUrl}" target="_blank" rel="noopener" id="popup-btn"
-           onclick="forumClosePopup()">${C.popup.btnText}</a>
+    const overlay = document.createElement('div');
+    overlay.id = 'popup-overlay';
+    overlay.className = 'open';
+    overlay.innerHTML = `
+      <div class="popup-box" onclick="event.stopPropagation()">
+        <button class="popup-close" onclick="forumClosePopup()">✕</button>
+        <div class="popup-title">${C.popup.title}</div>
+        <div class="popup-content">${C.popup.content}</div>
+        <button class="popup-btn" onclick="forumClosePopup()">我已閱讀，關閉公告</button>
       </div>`;
-    el.addEventListener('click', function(e) {
-      if (e.target === el) forumClosePopup();
-    });
-    document.body.appendChild(el);
+    overlay.addEventListener('click', forumClosePopup);
+    document.body.appendChild(overlay);
 
-    if (C.popup.showOnce) sessionStorage.setItem('forum_popup_shown', '1');
+    if (C.popup.showOnce) sessionStorage.setItem('popup-shown', '1');
   }
 
-  // ================================================================
-  // MOBILE MENU
-  // ================================================================
-  function initMobile() {
-    // Close sidebar on nav-link click (mobile)
-    document.addEventListener('click', function(e) {
-      const link = e.target.closest('.nav-link');
-      if (link && window.innerWidth <= 900) forumCloseSidebar();
-    });
-  }
-
-  // ================================================================
-  // HIGHLIGHT ACTIVE NAV ITEM
-  // ================================================================
+  /* ================================================================
+     導覽高亮
+  ================================================================ */
   function highlightNav() {
-    const curr = window.location.pathname.split('/').pop() || 'index.html';
-    const links = document.querySelectorAll('.nav-link');
-    links.forEach(function(a) {
-      const href = (a.getAttribute('href') || '').split('/').pop();
-      if (href === curr) {
+    const path = window.location.pathname;
+    document.querySelectorAll('#main-nav .nav-link-top[href], .nav-dropdown a').forEach(a => {
+      if (a.getAttribute('href') && path.endsWith(a.getAttribute('href').replace(/^.*\//, ''))) {
         a.classList.add('active');
-        // Open parent
-        const children = a.closest('.nav-children');
-        if (children) {
-          children.classList.add('open');
-          const parent = children.previousElementSibling;
-          if (parent) parent.classList.add('open');
-        }
+      }
+    });
+    document.querySelectorAll('#mobile-menu .mob-link').forEach(a => {
+      if (a.getAttribute('href') && path.endsWith(a.getAttribute('href').replace(/^.*\//, ''))) {
+        a.style.color = 'var(--gold)';
       }
     });
   }
 
-  // ================================================================
-  // GLOBAL FUNCTIONS
-  // ================================================================
-  window.forumToggleNav = function(el) {
-    el.classList.toggle('open');
-    const id = el.dataset.id;
-    if (id) {
-      const c = document.getElementById(id);
-      if (c) c.classList.toggle('open');
-    }
-  };
-
-  window.forumToggleSidebar = function() {
-    const sb = document.getElementById('sidebar');
-    const ov = document.getElementById('sidebar-overlay');
-    if (sb) sb.classList.toggle('open');
-    if (ov) ov.classList.toggle('show');
-  };
-
-  window.forumCloseSidebar = function() {
-    const sb = document.getElementById('sidebar');
-    const ov = document.getElementById('sidebar-overlay');
-    if (sb) sb.classList.remove('open');
-    if (ov) ov.classList.remove('show');
-  };
-
-  window.forumClosePopup = function() {
-    const el = document.getElementById('popup-overlay');
-    if (el) { el.style.opacity = '0'; el.style.transition = '0.2s'; setTimeout(function(){ el.remove(); }, 200); }
-  };
-
-  // Start
+  // 啟動
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
+
 })();
+
+/* ================================================================
+   全域函式
+================================================================ */
+function forumToggleMobile() {
+  const m = document.getElementById('mobile-menu');
+  if (m) m.classList.toggle('open');
+}
+function forumClosePopup() {
+  const o = document.getElementById('popup-overlay');
+  if (o) o.classList.remove('open');
+}
